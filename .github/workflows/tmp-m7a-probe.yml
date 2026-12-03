@@ -1,0 +1,23 @@
+name: tmp-m7a-probe
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: full URL to GET
+        required: true
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch
+        env:
+          WEBUI_TOKEN: ${{ secrets.STUDIO_WEBUI_TOKEN }}
+        run: |
+          set -uo pipefail
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+          code=$(curl -sS -m 40 -A "$UA" -H "X-M7A-Token: Bearer $WEBUI_TOKEN" -o out.bin -w '%{http_code}' "${{ inputs.url }}")
+          echo "URL=${{ inputs.url }}"
+          echo "HTTP=$code BYTES=$(wc -c < out.bin)"
+          echo "---- preview ----"
+          head -c 2500 out.bin
+          echo
