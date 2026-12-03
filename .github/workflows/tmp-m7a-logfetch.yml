@@ -1,0 +1,31 @@
+name: tmp-m7a-logfetch
+on:
+  workflow_dispatch:
+    inputs:
+      logfile:
+        description: log file name to dump (optional)
+        required: false
+        default: ""
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch
+        env:
+          WEBUI_TOKEN: ${{ secrets.STUDIO_WEBUI_TOKEN }}
+        run: |
+          set -uo pipefail
+          APP=https://hansiy-march7thassistant.ms.show
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+          H="X-M7A-Token: Bearer $WEBUI_TOKEN"
+          echo "==STATUS=="
+          curl -sS -A "$UA" -H "$H" "$APP/api/status"
+          echo
+          echo "==HISTORY=="
+          curl -sS -A "$UA" -H "$H" "$APP/api/history"
+          echo
+          if [ -n "${{ inputs.logfile }}" ]; then
+            echo "==LOG:${{ inputs.logfile }}=="
+            curl -sS -A "$UA" -H "$H" "$APP/api/logs/${{ inputs.logfile }}"
+            echo
+          fi
